@@ -1,11 +1,16 @@
 # Balloon Tracking Camera
 
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+![Arduino Uno](https://img.shields.io/badge/Arduino-Uno-00979D)
+![OpenCV + YOLO](https://img.shields.io/badge/vision-OpenCV%20%2B%20YOLO-5C3EE8)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 A pan-tilt camera that finds a **black balloon** and turns to keep it in the
-middle of the picture as it moves around the room. Your Mac does the vision
-(OpenCV + a YOLO AI model running on the M-series GPU), and an Arduino Uno
+middle of the picture as it moves around the room. A Mac does the vision
+(OpenCV + a YOLO AI model running on the Apple-silicon GPU), and an Arduino Uno
 drives two servos. A live screen shows the camera picture with a box around
 the balloon, the confidence, frame rates and status. Press **R** to record
-that screen as a video for Instagram.
+that screen as a video.
 
 ![The live screen, running in the simulator](docs/images/simulator.png)
 
@@ -13,12 +18,27 @@ that screen as a video for Instagram.
 box). The dark round thing on the right is a decoy with hair-like texture,
 which the checks reject ("too much texture").*
 
+## Features
+
+- **Two detectors:** a classical dark-oval detector that needs no training,
+  and a YOLO model you train on photos of your own balloon (100+ FPS on Apple silicon).
+- **False-positive checks:** every detection must be dark, smooth and
+  balloon-shaped, so hair, clothes and monitors are rejected.
+- **Smooth following:** a SEARCHING / FOLLOWING / LOST state machine with a
+  Kalman filter, speed limits, a deadband and angle limits.
+- **Safety in hardware and firmware:** a stop button that cuts servo power
+  directly, a 0.5 s command timeout on the Arduino, and power sensing.
+- **Built-in simulator:** try everything with no hardware at all.
+- **Complete data pipeline:** photo capture, labeling and training tools included.
+- **Tested:** 87 Python tests plus firmware logic checks compiled and run on the
+  computer, and a compile check for a real Arduino Uno.
+
 ---
 
 ## What you need
 
-- Your Mac (already has Python 3.12 from Homebrew)
-- An Arduino Uno (you have this)
+- A Mac with Apple silicon and Python 3.12 (`brew install python@3.12`)
+- An Arduino Uno
 - The parts in **[docs/parts-list.md](docs/parts-list.md)**: about $35–55 total
 
 You can try everything in the simulator **before buying anything**.
@@ -27,11 +47,15 @@ You can try everything in the simulator **before buying anything**.
 
 ## Step 1: Install (once)
 
-Open the **Terminal** app, then copy and paste these two lines one at a time
+Open the **Terminal** app, then copy and paste these lines one at a time
 and press Enter after each:
 
 ```bash
-cd "/Users/manav/Documents/VS Code/balloon-tracking-camera"
+git clone https://github.com/manavv5647-rgb/balloon-tracking-camera.git
+```
+
+```bash
+cd balloon-tracking-camera
 ```
 
 ```bash
@@ -78,10 +102,9 @@ camera follows it. Try the keys:
 ./run.sh upload
 ```
 
-(This uses the Arduino command-line tool, `arduino-cli`, which is already
-installed on your Mac. On another Mac, install it first with
-`brew install arduino-cli`, then run `arduino-cli core install arduino:avr`
-and `arduino-cli lib install Servo`.)
+(This uses the Arduino command-line tool, `arduino-cli`. If you don't have it,
+install it first with `brew install arduino-cli`, then run
+`arduino-cli core install arduino:avr` and `arduino-cli lib install Servo`.)
 
 **Or with the Arduino IDE:**
 
@@ -244,3 +267,12 @@ This runs 87 tests of the Mac program (including whole-system runs in the
 simulator; one more runs once you've trained a model), 12 groups of
 Arduino-program checks compiled on the Mac, and, if `arduino-cli` is
 installed, a compile of the firmware for a real Arduino Uno.
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome. Please open an issue first
+for bigger changes, and run `./run.sh test` before sending a pull request.
+
+## License
+
+[MIT](LICENSE). You are free to use, change and share this project.
