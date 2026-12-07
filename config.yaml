@@ -1,0 +1,51 @@
+# Balloon Tracking Camera settings
+# ---------------------------------
+# Change a value, save the file, and restart the program.
+# Anything you delete here goes back to its default.
+
+camera:
+  index: 0                 # 0 = first camera. If it opens the Mac's built-in camera, try 1 for the USB webcam.
+  width: 1280
+  height: 720
+  fps: 30
+  horizontal_fov_deg: 70   # how wide your webcam sees (most webcams: 60-78)
+  vertical_fov_deg: 43
+  flip_horizontal: false
+  flip_vertical: false     # set true if the webcam is mounted upside down
+
+detector:
+  mode: auto               # auto = use the trained AI model if it exists, otherwise the simple detector
+  model_path: models/balloon.pt
+  min_confidence: 0.35
+
+checks:                    # extra checks that stop black shirts, hair and screens being mistaken for the balloon
+  dark_value_max: 75       # raise this (e.g. 95) in a dim room if the balloon is missed
+  min_dark_fraction: 0.6
+  max_texture: 12.0        # raise if the balloon is missed; lower if hair/fabric gets followed
+
+follow:
+  frames_to_start: 4       # balloon must be seen in 4 of 6 frames before the camera starts following
+  window: 6
+  lost_after_frames: 8
+  search_after_seconds: 2.0
+
+servos:
+  pan_min: 10
+  pan_max: 170
+  pan_center: 90
+  tilt_min: 50
+  tilt_max: 140
+  tilt_center: 95
+  invert_pan: false        # flip this if the camera turns AWAY from the balloon left/right
+  invert_tilt: false       # flip this if the camera turns AWAY from the balloon up/down
+  speed_gain: 3.0          # higher = snappier, too high = wobbly
+  max_speed_deg_s: 90
+  deadband_deg: 1.5
+
+arduino:
+  enabled: true
+  port: auto
+
+display:
+  show_window: true
+  recordings_folder: recordings
